@@ -5,7 +5,7 @@
 # Usage: preflight.sh -D DNS_API [-a ALIAS_ZONE] [-c CA] [-r RESOLVER] DOMAIN [DOMAIN...]
 #   -D: (required) acme.sh DNS API, e.g. dns_cloudns, dns_cf, dns_dgon
 #   -a: (optional) zone that holds the challenge records through a CNAME alias
-#   -c: (optional) CA to check CAA against: letsencrypt (default), zerossl, google, buypass
+#   -c: (optional) CA to check CAA against: letsencrypt (default), zerossl, google, sslcom, actalis
 #   -r: (optional) resolver for the DNS checks, default 1.1.1.1
 #   -h: show this help
 #   DOMAIN: (required) one or more names, all on one SAN cert
@@ -46,8 +46,9 @@ case $CA in
 	letsencrypt) CAA_ID=letsencrypt.org ;;
 	zerossl) CAA_ID=sectigo.com ;;
 	google) CAA_ID=pki.goog ;;
-	buypass) CAA_ID=buypass.com ;;
-	*) die "unknown CA '$CA' (letsencrypt, zerossl, google, buypass)" ;;
+	sslcom) CAA_ID=ssl.com ;;
+	actalis) CAA_ID=actalis.it ;;
+	*) die "unknown CA '$CA' (letsencrypt, zerossl, google, sslcom, actalis)" ;;
 esac
 
 HOME_DIR="${LE_WORKING_DIR:-$HOME/.acme.sh}"

@@ -33,7 +33,7 @@ rm -rf /tmp/acme.sh-install
 Ask these in one round (AskUserQuestion), with the defaults shown:
 
 1. **Domains:** one or more names, all on one SAN cert. Optionally, an **alias zone** when the domain's own DNS has no API: each `_acme-challenge` name gets a permanent CNAME into a zone that does.
-2. **CA:** Let's Encrypt (default), ZeroSSL, Google or Buypass. acme.sh's own default is ZeroSSL, so always pass `--server`.
+2. **CA:** Let's Encrypt (default), ZeroSSL, Google, SSL.com or Actalis (`--server letsencrypt|zerossl|google|sslcom|actalis`, or any ACME directory URL). acme.sh's own default is ZeroSSL, so always pass `--server`. All but Let's Encrypt need an account: ZeroSSL gets its EAB keys from `--register-account -m <email>`, while Google (`gcloud publicca external-account-keys create`), SSL.com and Actalis issue EAB keys in their dashboards for `--register-account --eab-kid ... --eab-hmac-key ...`.
 3. **DNS provider:** map it to its plugin (`ls ~/.acme.sh/dnsapi`, e.g. `dns_cloudns`, `dns_cf`, `dns_dgon`, `dns_aws`).
 4. **Install type:**
    - **Staging test only**
@@ -52,7 +52,7 @@ Ask these in one round (AskUserQuestion), with the defaults shown:
 ## 3. Credentials and preflight
 
 ```bash
-bash "$SKILL_DIR/scripts/preflight.sh" -D <dns_api> [-a <alias-zone>] [-c letsencrypt|zerossl|google|buypass] <domain> [<domain>...]
+bash "$SKILL_DIR/scripts/preflight.sh" -D <dns_api> [-a <alias-zone>] [-c letsencrypt|zerossl|google|sslcom|actalis] <domain> [<domain>...]
 ```
 
 It reports:
