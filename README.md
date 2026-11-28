@@ -36,6 +36,7 @@ Personal collection of Claude Code skills. Each directory with a `SKILL.md` is a
 
 ### Sysadmin
 
+- `sysadmin/acme-cert/`: set up a TLS cert end to end with acme.sh by DNS-01: install acme.sh, CNAME alias zones, credentials, staging, one-shot or auto-renewed files, local or remote deploy
 - `sysadmin/service-migration/`: research a system service and its dependencies, write a migration plan, and dry-run it into a VM or podman container
 
 ### Cloud VMs
