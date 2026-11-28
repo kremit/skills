@@ -33,7 +33,7 @@ rm -rf /tmp/acme.sh-install
 Ask these in one round (AskUserQuestion), with the defaults shown:
 
 1. **Domains:** one or more names, all on one SAN cert. Optionally, an **alias zone** when the domain's own DNS has no API: each `_acme-challenge` name gets a permanent CNAME into a zone that does.
-2. **CA:** Let's Encrypt (default), ZeroSSL, Google, SSL.com or Actalis (`--server letsencrypt|zerossl|google|sslcom|actalis`, or any ACME directory URL). acme.sh's own default is ZeroSSL, so always pass `--server`. All but Let's Encrypt need an account: ZeroSSL gets its EAB keys from `--register-account -m <email>`, while Google (`gcloud publicca external-account-keys create`), SSL.com and Actalis issue EAB keys in their dashboards for `--register-account --eab-kid ... --eab-hmac-key ...`.
+2. **CA, as `primary[,secondary]`:** e.g. `letsencrypt,google`. Default `letsencrypt` with no secondary. Offer a secondary whenever the cert renews (step 6). Choices: Let's Encrypt, ZeroSSL, Google, SSL.com or Actalis (`--server letsencrypt|zerossl|google|sslcom|actalis`, or any ACME directory URL). acme.sh's own default is ZeroSSL, so always pass `--server`. All but Let's Encrypt need an account: ZeroSSL gets its EAB keys from `--register-account -m <email>`, while Google (`gcloud publicca external-account-keys create`), SSL.com and Actalis issue EAB keys in their dashboards for `--register-account --eab-kid ... --eab-hmac-key ...`.
 3. **DNS provider:** map it to its plugin (`ls ~/.acme.sh/dnsapi`, e.g. `dns_cloudns`, `dns_cf`, `dns_dgon`, `dns_aws`).
 4. **Install type:**
    - **Staging test only**
@@ -54,6 +54,8 @@ Ask these in one round (AskUserQuestion), with the defaults shown:
 ```bash
 bash "$SKILL_DIR/scripts/preflight.sh" -D <dns_api> [-a <alias-zone>] [-c letsencrypt|zerossl|google|sslcom|actalis] <domain> [<domain>...]
 ```
+
+With a secondary CA, run it a second time with `-c <secondary>`. CAA has to allow both CAs.
 
 It reports:
 
@@ -146,6 +148,43 @@ acme.sh --deploy --ecc -d '<first-domain>' --deploy-hook ssh
 - **For** auto-renew in the current folder, a local server or a remote deploy, ask: **cron** or **manual**.
 - **Cron:** `acme.sh --install-cronjob` runs daily and renews only what's due.
 - **Manual:** show `acme.sh --list` for the due date, and the renew command: `acme.sh --renew --ecc -d '<first-domain>'`.
+- **Notifications, always offered:** run `acme.sh --set-notify --notify-hook <mail|slack|teams|...> --notify-level 2` (`ls ~/.acme.sh/notify`). Level 2 reports renewals and errors. A failed renewal that nobody sees is the actual outage risk.
+
+### Secondary CA (failover)
+
+acme.sh has no automatic CA failover. Each cert renews only against the CA saved as `Le_API` in its conf. It doesn't need it often:
+
+- A 90-day cert renews around day 60.
+- The daily cron job retries every day after that.
+- So a primary CA outage has about 30 days to clear before anything expires.
+
+The secondary is for a primary that stays down, or that refuses the names.
+
+**Set up now, while nothing is broken:**
+
+1. **Register the secondary account.** Do this now so that failover never waits on a dashboard or an EAB key. `acme.sh --register-account --server <secondary> [-m <email>] [--eab-kid ... --eab-hmac-key ...]`
+2. **Check CAA** for both CAs; preflight covers it with `-c`.
+3. **Test the secondary once,** isolated from the real cert, because some CAs limit wildcards or SANs on free plans:
+
+    ```bash
+    t=$(mktemp -d)
+    acme.sh --config-home "$t" --register-account --server <secondary> [EAB flags]
+    acme.sh --config-home "$t" --issue --server <secondary> --dns <dns_api> <issue args>
+    rm -rf "$t"
+    ```
+
+    Use `--staging` instead if the secondary has a staging server (Google: `--server googletest`). The isolated `--config-home` doesn't share credentials with `account.conf`, so the DNS API variables have to be exported for this run.
+4. **Write the failover command into the hand-off.**
+
+**Fail over** when the cert is within 14 days of expiry and renewals against the primary keep failing:
+
+```bash
+acme.sh --renew --ecc -d '<first-domain>' --server <secondary> --force
+```
+
+- `--renew --server` switches the cert's saved CA and keeps everything else: `--install-cert` paths, the reload command and deploy hooks all run as usual.
+- Switch back after the primary recovers by running the same command with `--server <primary>`.
+- Clients see a different issuer and chain. That only matters to clients that pin a CA.
 
 ## 7. Hand off
 
@@ -159,6 +198,7 @@ Tell the user, briefly:
   - Every successful renewal reinstalls, reloads and redeploys from those saved values.
   - A variable set in the environment overrides the saved one for that run, and the new value is then saved.
 - **The renew command and the due date.**
+- **With a secondary CA:** the failover command and the command to switch back, both with the real domain and CA names filled in.
 - **How to retire it:**
   - `acme.sh --remove --ecc -d '<first-domain>'`
   - delete the `_ecc` folder
@@ -172,5 +212,7 @@ Tell the user, briefly:
 | `--challenge-alias` with per-name CNAME targets | `--challenge-alias Z` writes the TXT record at `_acme-challenge.Z`. Per-name targets need `--domain-alias <exact name>`, which preflight prints. |
 | A renewal didn't reach the server | Check that the cert's conf has `Le_ReloadCmd` or `Le_DeployHook`. Run `acme.sh --deploy` or `--install-cert` once to save them. |
 | `--reloadcmd` points into a skills checkout or `/tmp` | Copy the script to `/usr/local/sbin` first. |
+| Expecting acme.sh to fail over to another CA by itself | It doesn't. Fail over with `--renew --server <secondary> --force`, and set up notifications so you know when to. |
+| Running `--issue --server <secondary>` for a live cert | Use `--renew --server`, which passes the saved install paths, reload command and deploy hooks through to the new issue. |
 | A wildcard expected to cover the bare name | `*.example.com` doesn't cover `example.com`. Add both names. |
 | `SSLCertificateChainFile` left pointing at an old chain | Remove it; the full chain is in the `.crt`. |
