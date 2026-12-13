@@ -9,7 +9,7 @@ Runs [lasso](https://github.com/kremit/lasso-search). The user draws the selecti
 
 ```bash
 lasso scan [IMAGE] [--monitor N] [--lang eng] [--no-copy]
-lasso search [IMAGE] [--monitor N] [--upload]
+lasso search [IMAGE] [--monitor N] [--upload | --no-send]
 ```
 
 With no IMAGE, `lasso` captures the screen. Each run prints one JSON object:
@@ -26,9 +26,11 @@ Exit codes: 0 ok, 2 cancelled, 3 no text found, 4 missing tool, 5 error, 64 usag
 
 ## `/lens search [image]`
 
-1. Run `lasso search` without `--upload`. It copies the crop and opens Google Lens, and the user pastes with Ctrl+V.
-2. Add `--upload` only after the user agrees. Tell them first that the image goes to imagepaste.org at a public link that lasts 7 days and can't be deleted from here.
-3. If `error` is set after an upload, it fell back to the paste flow. Pass on the reason.
+1. Run `lasso search` without `--upload`. It sends the crop to Google Lens through the user's browser and opens the results. The crop is also on the clipboard, so if Lens comes up empty the user can paste it with Ctrl+V.
+2. Add `--upload` only when the user wants a shareable link to the image or the normal search fails, and only after they agree. Tell them first that the image goes to imagepaste.org at a public link that lasts 7 days and can't be deleted from here.
+3. Add `--no-send` when the user wants to paste it themselves. It copies the crop and opens Lens, and nothing is sent until they press Ctrl+V.
+4. After `--upload`, give the user `host_url`, the shareable link, and `expires_at`.
+5. If `error` is set after an upload, it fell back to the normal search. Pass on the reason.
 
 ## Follow-up questions
 
