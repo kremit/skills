@@ -1,0 +1,33 @@
+[package]
+name = "__APP_SLUG__"
+version = "0.1.0"
+description = "__APP_NAME__"
+edition = "2021"
+
+[lib]
+name = "__APP_RUST___lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# 2.13+: remote origins (iframes, external windows) can't call app commands
+tauri = { version = "2.13", features = ["tray-icon"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-window-state = "2"
+tauri-plugin-autostart = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-store = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# native-tls: SChannel on Windows, so cross-builds need no C TLS lib; OpenSSL on Linux
+reqwest = { version = "0.13", default-features = false, features = ["native-tls", "stream"] }
+diqwest = "3"
+keyring = "4"
+# recipe-deps
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+strip = true

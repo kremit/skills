@@ -17,6 +17,7 @@ Personal collection of Claude Code skills. Each directory with a `SKILL.md` is a
 
 ### Desktop
 
+- `desktop/poc-app/`: scaffold and build small POC apps: Tauri 2 + Vue tray apps for Linux and Windows, and Kotlin/Compose Android apps with a Glance widget
 - `desktop/lens/`: circle part of the screen or an image, then read its text or look it up with Google Lens, through [lasso-search](https://github.com/kremit/lasso-search)
 
 ### Productivity

@@ -1,0 +1,59 @@
+#cloud-config
+# tauri-rig-ubuntu: throwaway Tauri build rig for Linux bundles and Windows cross-builds.
+#
+# Standalone (no x-extends). Pass it as --user-data with NO --preset: the shipped
+# DO presets target Rocky 9 (dnf, firewalld) and would break on Ubuntu.
+#
+# Create (from the skills repo root):
+#   cloud/digitalocean/do_droplet.py create --name tauri-rig \
+#     --region nyc3 --size s-4vcpu-8gb --image ubuntu-24-04-x64 \
+#     --user-data desktop/poc-app/presets/tauri-rig-ubuntu.yaml \
+#     --ssh-key <id-or-fingerprint> --ttl 4h
+#
+# Then: ssh root@IP, wait for /root/RIG_READY (cloud-init takes ~10 min,
+# cargo-xwin compile is the slow part), copy the project over and run
+#   npm install && npx tauri build
+#   npx tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc
+# Debug: tail -f /var/log/cloud-init-output.log
+
+hostname: tauri-rig
+manage_etc_hosts: true
+
+package_update: true
+package_upgrade: true
+
+packages:
+  - build-essential
+  - pkg-config
+  - git
+  - curl
+  - wget
+  - file
+  - unzip
+  - libwebkit2gtk-4.1-dev
+  - libjavascriptcoregtk-4.1-dev
+  - libsoup-3.0-dev
+  - libayatana-appindicator3-dev
+  - librsvg2-dev
+  - libssl-dev
+  - libxdo-dev
+  - nsis
+  - lld
+  - llvm
+  - clang
+
+runcmd:
+  - [bash, -c, "curl -fsSL https://deb.nodesource.com/setup_22.x | bash -"]
+  - [apt-get, install, -y, nodejs]
+  - |
+    export HOME=/root
+    curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+    /root/.cargo/bin/rustup target add x86_64-pc-windows-msvc
+    /root/.cargo/bin/cargo install --locked cargo-xwin
+    date -u > /root/RIG_READY
+
+write_files:
+  - path: /etc/motd
+    content: |
+      ---- tauri-rig: poc-app build rig (digitalocean skill) ----
+      ready when /root/RIG_READY exists; log: /var/log/cloud-init-output.log
