@@ -24,7 +24,7 @@ Purpose: assigned work arrives by email, text, and notifications and gets missed
 1. Registry scan (`$VPA_DIR/registry_scan.sh`): waiting on you, assigned issues, your open PRs, CI, noise count, repos not in the registry, GitLab stub.
 2. Registry repos (`project_review.sh`): last push and open PRs for each GitHub repo in the CSV.
 3. Local trees (`local_tree_check.sh`): work clones, as configured in `$VPA_DIR/local_tree_check.sh`.
-4. Dependency security (the project-security skill): `npm audit` and `composer audit` on local clones and registry GitHub repos. Report critical and high findings after WAITING ON YOU.
+4. Dependency security (the project-security skill): `npm audit`, `composer audit` and `pip-audit` (Python) on local clones and registry GitHub repos. Report critical and high findings after WAITING ON YOU.
 
 Self-hosted GitLab is not wired yet. Token setup is planned; until then the scan prints "GitLab: not configured".
 
