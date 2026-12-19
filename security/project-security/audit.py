@@ -721,13 +721,40 @@ def padded(version: str) -> tuple[int, ...]:
     return (vtuple(version) + (0, 0, 0))[:3]
 
 
+HYPHEN_RANGE = re.compile(r"\s*v?(\d[\w.]*)\s+-\s+v?(\d[\w.]*)\s*")
+
+
+def hyphen_fix(low: str, high: str, current: tuple) -> str:
+    """Composer 'A - B': a full B is inclusive, so the fix is '>B'; a partial B like 2.0 means <2.1."""
+    if padded(low) > current:
+        return ""
+    parts = vtuple(high)
+    if len(parts) >= 3:
+        return f">{high}" if current <= padded(high) else ""
+    if not parts:
+        return ""
+    bumped = ".".join(map(str, parts[:-1] + (parts[-1] + 1,)))
+    return bumped if current < padded(bumped) else ""
+
+
+def fix_phrase(target: str) -> str:
+    return f"past {target[1:]}" if target.startswith(">") else f"to {target}"
+
+
 def fix_from_range(affected: str, installed: str) -> str:
-    """Lowest '<X' bound of the affected-range clauses that contain the installed version."""
+    """Lowest fixed bound of the affected-range clauses that contain the installed version.
+
+    Returns 'X' for an exclusive '<X' bound, or '>X' when only 'above X' is known (hyphen ranges).
+    """
     if not vtuple(installed):
         return ""
     current = padded(installed)
     fixes = []
     for clause in re.split(r"\|\|?", affected or ""):
+        hyphen = HYPHEN_RANGE.fullmatch(clause)
+        if hyphen:
+            fixes += [f for f in [hyphen_fix(hyphen[1], hyphen[2], current)] if f]
+            continue
         uppers = re.findall(r"(?<![<>=!])<\s*(\d[\w.]*)", clause)
         lower = re.search(r"(>=?)\s*(\d[\w.]*)", clause)
         if lower and not (padded(lower[2]) <= current if lower[1] == ">=" else padded(lower[2]) < current):
@@ -833,7 +860,7 @@ def _critical_tips(audits: list[Audit]) -> tuple[list[tuple], set, set]:
             versions = [v for v in g["installed"] if vtuple(v)]
             level = bump_level(min(versions, key=vtuple), target) if versions and target else ""
             if target:
-                text = f"composer update {key[1]} to {target}"
+                text = f"composer update {key[1]} {fix_phrase(target)}"
                 detail = fixes + (f", {level}" if level else "") + (f"; no fixed version known for {', '.join(missing)}" if missing else "")
             else:
                 text = f"composer update {key[1]}"
@@ -954,7 +981,7 @@ def _detail_group(a: Audit, f: Finding) -> tuple:
 def _detail_header(key: tuple, findings: list[Finding]) -> str:
     if key[0] == "composer":
         targets = [t for t in (fix_from_range(f.affected, f.installed) for f in findings) if t]
-        return f"composer update {key[1]}" + (f" to {max(targets, key=padded)}" if targets else "")
+        return f"composer update {key[1]}" + (f" {fix_phrase(max(targets, key=padded))}" if targets else "")
     if key[0] == "npm-install":
         return f"npm install {key[1]}"
     if key[0] == "npm-fix":

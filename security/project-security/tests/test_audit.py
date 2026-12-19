@@ -1094,3 +1094,31 @@ class ParentDir(unittest.TestCase):
             (d / "composer.json").write_text("{}")
             got = self.run_in(d, ["."])
         self.assertEqual(got, [("loose", ".")])
+
+
+class HyphenRange(unittest.TestCase):
+    def test_full_upper_is_inclusive(self):
+        self.assertEqual(audit.fix_from_range("3.11.7 - 3.371.3", "3.308.0"), ">3.371.3")
+
+    def test_partial_upper_bumps_last_part(self):
+        self.assertEqual(audit.fix_from_range("1.0 - 2.0", "1.5.0"), "2.1")
+        self.assertEqual(audit.fix_from_range("1.0 - 2", "1.5.0"), "3")
+
+    def test_outside_range_ignored(self):
+        self.assertEqual(audit.fix_from_range("3.11.7 - 3.371.3|>=4.0.0,<4.2.0", "4.1.0"), "4.2.0")
+        self.assertEqual(audit.fix_from_range("3.11.7 - 3.371.3", "3.400.0"), "")
+
+    def test_tip_says_past_for_inclusive_upper(self):
+        f = vuln("aws/aws-sdk-php", installed="3.308.0", cve="", affected="3.11.7 - 3.371.3", advisory="PKSA-1")
+        (tip, *_) = audit.suggestions([mk("sc", findings=[f])])
+        self.assertEqual(tip["text"], "composer update aws/aws-sdk-php past 3.371.3 in sc (fixes PKSA-1, minor)")
+
+    def test_detail_header_says_past(self):
+        f = vuln("aws/aws-sdk-php", installed="3.308.0", affected="3.11.7 - 3.371.3")
+        self.assertIn("└─ composer update aws/aws-sdk-php past 3.371.3", audit.detail_tree([mk("sc", findings=[f])]))
+
+    def test_highest_target_mixes_forms(self):
+        a = vuln("x/y", installed="1.0.0", cve="CVE-A", affected="<1.2.0")
+        b = vuln("x/y", installed="1.0.0", cve="CVE-B", affected="1.0.0 - 1.3.0")
+        (tip, *_) = audit.suggestions([mk("p", findings=[a, b])])
+        self.assertTrue(tip["text"].startswith("composer update x/y past 1.3.0 in p"), tip["text"])
