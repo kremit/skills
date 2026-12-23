@@ -6,7 +6,7 @@
 #   1. registry scan   inbound work waiting on you (GitHub), CI, unregistered repos
 #   2. registry repos  last push and open PRs for every GitHub repo in the CSV
 #   3. local trees     uncommitted work, unpushed commits, stale branches
-#   4. security        npm, composer and pip-audit (Python) audits of local clones and registry repos
+#   4. security        npm, composer and pip-audit (Python) audits of local clones
 #   Self-hosted GitLab is not wired yet; the registry scan prints a stub line.
 #
 # Usage:
@@ -29,7 +29,7 @@ SCAN_OUT="$OUT/registry_scan_latest.txt"
 HOSTED_OUT="$OUT/project_review_latest.txt"
 TREE_OUT="$OUT/local_tree_latest.txt"
 SECURITY_OUT="$OUT/security_latest.txt"
-AUDIT="$(dirname "$(readlink -f "$0")")/../security/project-security/audit.py"
+AUDIT="$(dirname "$(readlink -f "$0")")/../security/project-security-example/audit.py"
 
 is_review_day() {
 	local today
@@ -55,7 +55,7 @@ run_tree() {
 }
 
 run_security() {
-	python3 "$AUDIT" --all --registry "$CSV" --json "$OUT/security_latest.json" | tee "$SECURITY_OUT"
+	python3 "$AUDIT" "$HOME/dev/projects" --json "$OUT/security_latest.json" | tee "$SECURITY_OUT"
 }
 
 section() {

@@ -28,7 +28,6 @@ Personal collection of Claude Code skills. Each directory with a `SKILL.md` is a
 
 ### Security
 
-- `security/project-security/`: npm, composer and pip-audit (Python) audits of local project clones and registry GitHub repos, from their lockfiles
 - `security/project-security-example/`: example dependency audit skill: npm, composer and pip-audit (Python) on one repo or a folder of repos, with ranked fixes and issues shared across projects
 
 ### Data
