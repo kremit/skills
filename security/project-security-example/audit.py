@@ -834,7 +834,7 @@ def exit_code(audits: list[Audit]) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="npm, composer and python dependency audits with ranked suggestions")
-    parser.add_argument("targets", nargs="+", metavar="PATH", help="a repo, a directory in one, or a folder of repos; repeatable")
+    parser.add_argument("targets", nargs="*", default=["."], metavar="PATH", help="a repo, a directory in one, or a folder of repos; repeatable, default the current directory")
     parser.add_argument("--detail", action="store_true", help="tree of project > fix > package > advisories")
     parser.add_argument("--level", choices=SEVERITIES, help="lowest severity in the --detail tree, default high; implies --detail")
     parser.add_argument("--depth", type=int, default=3, help="manifest search depth inside a repo")

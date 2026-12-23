@@ -660,10 +660,12 @@ class Target(unittest.TestCase):
         audits = self.run_main([str(self.root), str(self.root), "./app/../other"])
         self.assertEqual(sorted(a["project"] for a in audits), ["app", "other"])
 
-    def test_bare_run_is_a_usage_error(self):
-        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
-            self.run_main([])
-        self.assertEqual(cm.exception.code, 2)
+    def test_bare_run_audits_the_current_directory(self):
+        app = git_repo(self.root / "app")
+        (app / "composer.json").write_text("{}")
+        git_repo(self.root / "other").joinpath("composer.json").write_text("{}")
+        for argv in ([], ["."], [str(app)], ["--detail"]):
+            self.assertEqual([a["project"] for a in self.run_main(argv, cwd=app)], ["app"], argv)
 
     def test_missing_path_is_a_usage_error(self):
         with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):

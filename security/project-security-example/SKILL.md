@@ -9,18 +9,18 @@ A shortened, standalone version of a private skill, kept here as an example. To 
 
 ## Scope first
 
-If the user gave no target, ask before running, with `AskUserQuestion`: this repo (`.`), another path, or a folder of repos. A folder of repos takes longer and makes many registry calls.
+With no path, it audits the current directory, same as `.`. Scan a folder of repos only when the user asks for more than this project: it takes longer and makes many registry calls.
 
 ```bash
 SKILL_DIR=<directory containing this SKILL.md>
-"$SKILL_DIR/audit.py" .                        # this repo or directory
+"$SKILL_DIR/audit.py"                          # the current directory, same as .
 "$SKILL_DIR/audit.py" ./web                    # a subdirectory; labels stay relative to the repo root
 "$SKILL_DIR/audit.py" ~/src ~/work             # folders of repos, each repo by its own name
 "$SKILL_DIR/audit.py" . --detail               # add a tree: project > fix command > package > advisories with links
 "$SKILL_DIR/audit.py" . --level low            # the tree down to low; --level alone implies --detail
 ```
 
-At least one path is required. In a directory that isn't a repo, each git repo up to 2 levels below is audited; a directory with no repos is audited as itself. Manifests are found up to 3 levels inside a repo, skipping `vendor`, `node_modules`, virtualenvs and build output.
+In a directory that isn't a repo, each git repo up to 2 levels below is audited; a directory with no repos is audited as itself. Manifests are found up to 3 levels inside a repo, skipping `vendor`, `node_modules`, virtualenvs and build output.
 
 ## What it runs
 
