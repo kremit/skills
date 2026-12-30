@@ -1,10 +1,11 @@
 #cloud-config
 # tauri-rig-ubuntu: throwaway Tauri build rig for Linux bundles and Windows cross-builds.
 #
-# Standalone (no x-extends). Pass it as --user-data with NO --preset: the shipped
-# DO presets target Rocky 9 (dnf, firewalld) and would break on Ubuntu.
+# Standalone (no x-extends). Pass it as --user-data with NO --preset: the local
+# DigitalOcean presets (cloud skill) target Rocky 9 (dnf, firewalld) and would break on Ubuntu.
 #
-# Create (from the skills repo root):
+# From the skills repo root -
+# Create:
 #   cloud/digitalocean/do_droplet.py create --name tauri-rig \
 #     --region nyc3 --size s-4vcpu-8gb --image ubuntu-24-04-x64 \
 #     --user-data desktop/poc-app/presets/tauri-rig-ubuntu.yaml \
