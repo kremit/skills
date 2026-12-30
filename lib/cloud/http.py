@@ -17,10 +17,22 @@ class HTTPError(Exception):
         super().__init__(f"{code} {reason}: {body[:500]}")
 
 
-def http_json(method, url, *, headers=None, body=None, query=None, timeout=30):
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Turn any 3xx into an HTTPError instead of following it."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_NO_REDIRECT_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
+def http_json(method, url, *, headers=None, body=None, query=None, timeout=30,
+              follow_redirects=True):
     """Send a JSON request and return parsed JSON (or {} on empty 2xx).
 
-    Raises HTTPError for any non-2xx response.
+    Raises HTTPError for any 4xx+ response.
+    If follow_redirects=False, raises on a 3xx, so headers such as Authorization never go elsewhere.
     """
     if query:
         url = url + "?" + urllib.parse.urlencode(query, doseq=True)
@@ -31,7 +43,9 @@ def http_json(method, url, *, headers=None, body=None, query=None, timeout=30):
     for k, v in (headers or {}).items():
         req.add_header(k, v)
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        opener = (urllib.request.urlopen if follow_redirects
+                  else _NO_REDIRECT_OPENER.open)
+        with opener(req, timeout=timeout) as resp:
             raw = resp.read()
             return json.loads(raw) if raw else {}
     except urllib.error.HTTPError as e:
