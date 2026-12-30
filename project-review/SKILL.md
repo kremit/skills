@@ -1,6 +1,7 @@
 ---
 name: project-review
-description: Registry based review of every project the user admins. Finds GitHub work waiting on them (review requests, mentions, assigned issues, stale own PRs, red CI), checks the registry repos, and checks local clones for uncommitted or unpushed work. Use when the user runs /project-review, asks what is waiting on them, asks whether anything was forgotten to commit or push, or the daily summary shows a PROJECT REVIEW day. Arguments: scan, fetch, local, hosted, update.
+description: Registry based review of every project the user admins. Finds GitHub work waiting on them (review requests, mentions, assigned issues, stale own PRs, red CI), checks the registry repos, and checks local clones for uncommitted or unpushed work. Use when the user runs /project-review, asks what is waiting on them, asks whether anything was forgotten to commit or push, or the daily summary shows a PROJECT REVIEW day.
+argument-hint: "[scan|fetch|local|hosted|update|security]"
 ---
 
 # Project Review
@@ -21,12 +22,12 @@ Purpose: assigned work arrives by email, text, and notifications and gets missed
 
 ## Layers
 
-1. Registry scan (`$VPA_DIR/registry_scan.sh`): waiting on you, assigned issues, your open PRs, CI, noise count, repos not in the registry, self-hosted Git server.
+1. Registry scan (`$VPA_DIR/registry_scan.sh`): waiting on you, assigned issues, your open PRs, CI, noise count, repos not in the registry, GitLab stub.
 2. Registry repos (`project_review.sh`): last push and open PRs for each GitHub repo in the CSV.
 3. Local trees (`local_tree_check.sh`): work clones, as configured in `$VPA_DIR/local_tree_check.sh`.
 4. Dependency security (the project-security-example skill): `npm audit`, `composer audit` and `pip-audit` (Python) on local clones under `~/dev/projects`. Report critical and high findings after WAITING ON YOU.
 
-Self-hosted Git server: the registry repo report reads branches and last commit over SSH. Open merge requests, latest pipeline and open issue count come from its API, using the token in the git credential store. Pipelines and issues show only if the token grants pipeline and issue read access.
+Self-hosted GitLab: the registry repo report reads branches and last commit over SSH. Open MRs, latest pipeline and open issue count come from the API, using the GitLab token in the git credential store. Pipelines and issues show only if the token grants Pipeline: Read and Work Item: Read.
 
 ## Rules
 
