@@ -40,7 +40,7 @@ class FakeAPI:
         self.error = None
 
     def __call__(self, method, url, *, headers=None, body=None, query=None,
-                 timeout=30, follow_redirects=True):
+                 timeout=30, follow_redirects=False):
         self.calls.append((method, url, headers or {}, body))
         self.follow.append(follow_redirects)
         if self.error:
@@ -527,8 +527,14 @@ class RedirectHelperTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, 302)
         self.assertEqual([p for p, _ in self.seen], ["/start"])
 
-    def test_default_still_follows_for_other_skills(self):
-        resp = g.http_json("GET", self.base + "/start")
+    def test_default_refuses_redirects(self):
+        with self.assertRaises(g.HTTPError) as ctx:
+            g.http_json("GET", self.base + "/start")
+        self.assertEqual(ctx.exception.code, 302)
+        self.assertEqual([p for p, _ in self.seen], ["/start"])
+
+    def test_follows_when_asked(self):
+        resp = g.http_json("GET", self.base + "/start", follow_redirects=True)
         self.assertEqual(resp, {"ok": True})
         self.assertEqual([p for p, _ in self.seen], ["/start", "/target"])
 

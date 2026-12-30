@@ -28,11 +28,12 @@ _NO_REDIRECT_OPENER = urllib.request.build_opener(_NoRedirect)
 
 
 def http_json(method, url, *, headers=None, body=None, query=None, timeout=30,
-              follow_redirects=True):
+              follow_redirects=False):
     """Send a JSON request and return parsed JSON (or {} on empty 2xx).
 
-    Raises HTTPError for any 4xx+ response.
-    If follow_redirects=False, raises on a 3xx, so headers such as Authorization never go elsewhere.
+    Raises HTTPError for any non-2xx response, including a 3xx: redirects are
+    refused by default because urllib forwards headers such as Authorization
+    to the new host. Pass follow_redirects=True only for an API known to need it.
     """
     if query:
         url = url + "?" + urllib.parse.urlencode(query, doseq=True)

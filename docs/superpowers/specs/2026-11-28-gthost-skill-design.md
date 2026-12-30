@@ -359,7 +359,7 @@ cloud/gthost/
   SKILL.md
 ```
 
-Reuses `lib/cloud`: `http_json`, `HTTPError`, `parse_ttl` (ISO8601 parsing), `manifest` (expiry tracking). One shared change: `http_json` gained `follow_redirects` (default `True`, so other skills behave as before). No cloud-init: the API has no field for it.
+Reuses `lib/cloud`: `http_json`, `HTTPError`, `parse_ttl` (ISO8601 parsing), `manifest` (expiry tracking). One shared change: `http_json` gained `follow_redirects`. It first defaulted to `True`; since 2026-12-29 it defaults to `False` for every skill, and GTHost still passes it explicitly. No cloud-init: the API has no field for it.
 
 ### Commands
 
