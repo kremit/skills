@@ -7,7 +7,6 @@
 #   2. registry repos  last push and open PRs for every GitHub repo in the CSV
 #   3. local trees     uncommitted work, unpushed commits, stale branches
 #   4. security        npm, composer and pip-audit (Python) audits of local clones
-#   Self-hosted GitLab is not wired yet; the registry scan prints a stub line.
 #
 # Usage:
 #   run.sh            all layers; repo discovery only on review days
