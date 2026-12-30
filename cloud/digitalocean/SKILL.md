@@ -94,6 +94,8 @@ If `DIGITALOCEAN_REAPER_TOKEN` is unset, the main token is used - fine for exper
 
 ## Recipes
 
+**Ask for the region first.** Before `create`, ask the user which region to use unless they already named one earlier in the same session (e.g. "nyc3", "sfo3", "ams3"). Don't copy the region from a recipe below; those are examples. The closest region builds and transfers faster, and only the user knows where they are.
+
 ### RPM build rig scoped to a Testing project, 4h TTL, manual reap (safest default)
 
 ```bash
