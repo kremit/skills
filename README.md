@@ -46,6 +46,7 @@ Personal collection of Claude Code skills. Each directory with a `SKILL.md` is a
 - `cloud/digitalocean/`: spin up, inspect, and destroy droplets with cloud-init presets and TTL tagging
 - `cloud/aws/`: EC2 instances with cloud-init presets and tag-based TTL
 - `cloud/atlanticnet/`: Atlantic.net servers with shell bootstrap presets and TTL tracking
+- `cloud/gthost/`: GTHost dedicated server stock, prices, orders and expiry checks; orders are dry runs only
 - `lib/cloud/`: shared HTTP, TTL, and cloud-init helpers for the provider skills
 
 ## Conventions
